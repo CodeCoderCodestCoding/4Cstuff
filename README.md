@@ -1,2 +1,2 @@
 # 4Cstuff
-The website for all my stuff
+This is a website that contains all of my projects (which are currently very few, only 1, but I'm going to add more after some time), in a neat little arrangement. Each one will get its own designated webpage, with download options and feedback forms (when I make them) so that people can provide information on bugs and suggest ideas for future updates. Most of these projects will be games, but some might not be (for instance, I have something to add on Christmas Day that is not a game), and most of the games will feature BOB as the main character. So, yeah.
