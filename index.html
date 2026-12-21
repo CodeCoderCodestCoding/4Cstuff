@@ -2,8 +2,111 @@
 <html>
   <head>
     <title>4C Stuff</title>
+    <style>
+      @font-face {
+        font-family: "FreeSans";
+        src: url("Fonts/freesansbold.ttf") format("truetype");
+      }
+
+      body {
+        margin: 0;
+        font-family: "FreeSans", sans-serif;
+        background-color: #000000
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      h1 {
+        font-size: 72px;
+        color: #bb00bb
+      }
+
+      p {
+        text-align: center;
+        color: #ffffff
+      }
+
+      .game-disabled {
+        pointer-events: none;
+        opacity: 0.4;
+        filter: grayscale(100%)
+      }
+
+      .banner {
+        background-color: #110022;
+
+        width: 100%;
+        height: 200px;
+        gap: 30px;
+
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .game-link {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        width: fit-content;
+      }
+
+      .preview-img {
+        width: 240px;
+        height: auto;
+        padding: 10px;
+      }
+
+      .tbhge {
+        color: #bb00bb;
+        background-color: #111111;
+        border-radius: 12px;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        width: 280px;
+        padding: 15px;
+        margin: 20px;
+
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .tbhge:hover {
+        transform: translateY(-10px);
+        box-shadow: 0px 0px 7px 5px rgba(126, 0, 126, 0.6)
+      }
+    </style>
+    <script src="device-check.js" defer></script>
   </head>
-  <body>
+  <body id="body">
+
+    <div class="banner">
+      <img src="4C.png" alt="4C">
+      <h1>GAMES</h1>
+    </div>
+
+    <p>Find all the games produced by 4C here! (yea, ik it's not a lot, we released the first game mid-Jan)</p>
+
+    <div id="device-warning" style="display: none;">
+      <h2>Device not supported</h2>
+      <p>Our games are designed for laptop and desktop computers.</p>
+      <p>If you are on laptop or desktop and reading this message<br>please maximise your window.</p>
+    </div>
+
+    <div class="game">
+      <a href="Games/the-best-halloween-game-ever.html" class="game-link">
+        <div class="tbhge">
+          <img src="Previews/The-best-Halloween-game-ever.png" alt="The best Halloween game ever" class="preview-img">
+          <p id="tbhge-text">The best Halloween game ever</p>
+        </div>
+      </a>
+    </div>
+
   </body>
 </html>
   
