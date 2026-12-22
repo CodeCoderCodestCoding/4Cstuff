@@ -230,6 +230,56 @@
                 margin: 0px;
             }
         </style>
+        <script>
+            let downloads = 0;
+
+            document.querySelectorAll(".download-button").forEach(button => {
+                button.addEventListener("click", () => {
+                    downloads++;
+                });
+            });
+        </script>
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                const feedbackForm = document.getElementById("feedback-form");
+                const feedbackInput = document.getElementById("feedback-stuff");
+                const feedbackStatus = document.getElementById("feedback-status");
+                const feedbackButton = document.getElementById("feedback-button");
+
+                feedbackForm.addEventListener("submit", async (event) => {
+                    event.preventDefault();
+
+                    const feedback = feedbackInput.value.trim();
+                    if (!feedback) {
+                        feedbackStatus.textContent = "Please enter some feedback.";
+                        return
+                    }
+                    
+                    feedbackButton.disabled = true;
+                    feedbackStatus.textContent = "Submitting feedback";
+
+                    try {
+                        const response = await fetch("http://127.0.0.1:5000/feedback", {
+                            method: "POST",
+                            headers: {"Content-Type": "application/json"},
+                            body: JSON.stringify({feedback: feedback})
+                        });
+                        const result = await response.json();
+                        if (!response.ok) {
+                            throw new Error(result.error || "Something went wrong.");
+                        }
+                        feedbackStatus.textContent = "Thank you! Your feedback has been submitted.";
+                        feedbackInput.value = "";
+                    } catch (error) {
+                        console.error("Feedback submission failed:", error);
+                        feedbackStatus.textContent = "Couldn't submit feedback, Please try again.";
+
+                    } finally {
+                        feedbackButton.disabled = false;
+                    }
+                });
+            });
+        </script>
     </head>
     <body>
 
@@ -272,10 +322,11 @@
         <div class="feedback" id="feedback">
             <h2>SUBMIT FEEDBACK</h2>
             <p>I need feedback to know what's good with the game and what needs improving on, as well as what should come out in future updates.</p>
-            <form class="feedback-form">
-                <label for="feedback" id="feedback-label">Fill out this field</label>
+            <form class="feedback-form" id="feedback-form">
+                <label for="feedback-stuff" id="feedback-label">Fill out this field</label>
                 <textarea id="feedback-stuff" name="feedback" placeholder="Type something useful here..." required></textarea>
                 <button type="submit" id="feedback-button">Submit useful feedback</button>
+                <p id="feedback-status" role="status"></p>
             </form>
         </div>
 
