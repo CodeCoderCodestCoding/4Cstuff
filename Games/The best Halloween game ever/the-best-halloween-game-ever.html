@@ -7,32 +7,29 @@
                 font-family: "FreeSans";
                 src: url("Fonts/freesansbold.ttf") format("truetype");
             }
-
             body {
                 font-family: "FreeSans", sans-serif;
                 margin: 0;
                 background-color: #000000;
             }
-
+            html {
+                scroll-behavior: smooth;
+            }
             * {
                 box-sizing: border-box;
             }
-
             h1 {
                 font-size: 60px;
                 color: #bb00bb;
             }
-
             h2 {
                 color: #dd00dd;
                 font-size: 40px;
             }
-
             p {
                 text-align: center;
                 color: #ffffff
             }
-
             img {
                 width: 480px;
                 height: auto;
@@ -52,16 +49,185 @@
                 align-items: center;
             }
 
+            .nav-bar {
+                background: linear-gradient(to right, #000000, #440044, #000000);
+                font-size: 40px;
+
+                width: 100%;
+                height: 100px;
+                gap: 30px;
+
+                display: flex;
+                flex-direction: row;
+                justify-content: center;
+                align-items: center;
+            }
+            .nav-bar a {
+                color: #8800bb;
+                text-decoration: none;
+
+                transition: 0.2s ease;
+            }
+            .nav-bar a:hover {
+                color: #ffffff;
+                text-shadow: 0px 0px 12px #bb00bb;
+            }
+
             .info-box {
                 background-color: #111111;
                 border-radius: 15px;
-                margin: 40px;
+
+                border: 2px solid rgb(126, 0, 126);
+                margin: 40px auto;
+                padding: 25px;
+                width: 90%;
+                max-width: 1400px;
+                min-height: 400px;
+                overflow: auto;
+
+                transition: border-color 0.2s, box-shadow 0.2;
+            }
+            .info-box:hover {
+                border-color: #bb00bb;
+                box-shadow: 0px 0px 30px 20px rgba(126, 0, 126, 0.6)
+            }
+            .info-box img {
+                width: 45%;
+                max-width: 550px;
+                border-radius: 15px;
                 padding: 10px;
-                text-align: center;
+                border: 1px solid #440044
             }
             .info {
                 font-size: 24px;
-                color: #dddddd
+                color: #dddddd;
+                line-height: 1.6;
+            }
+
+            .downloads {
+                background-color: #111111;
+                border-radius: 20px;
+                border-color: #440044;
+
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+
+                margin: 50px;
+                gap: 25px;
+                padding: 20px;
+            }
+            .download-button {
+                background-color: #222222;
+                color: #bb00ff;
+
+                width: 500px;
+                height: 100px;
+                border: 2px solid rgb(126, 0, 126);
+                border-radius: 20px;
+
+                display: flex;
+                justify-content: center;
+                align-items: center;
+
+
+                font-size: 40px;
+                text-align: center;
+                text-decoration: none;
+
+                transition: transform 0.2s, box-shadow 0.2s, 0.2s ease
+            }
+            .download-button:hover {
+                transform: translateY(-10px);
+                box-shadow: 0px 0px 15px 10px rgba(126, 0, 126, 0.6);
+                background-color: #333333;
+                color: #ffffff;
+                text-shadow: 0px 0px 12px #bb00bb
+            }
+
+            .feedback {
+                background-color: #111111;
+                border-color: #440044;
+
+                margin: 50px;
+                padding: 25px;
+                gap: 20px;
+                border-radius: 20px;
+
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+            }
+            .feedback-form {
+                gap: 20px;
+
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+            }
+            #feedback-label {
+                font-size: 30px;
+                font-family: inherit;
+                color: #8800ff;
+            }
+            #feedback-stuff {
+                background-color: #222222;
+                color: #f4f4f4;
+                font-family: inherit;
+                font-size: 18px;
+                resize: vertical;
+
+                width: min(600px, 90vw);
+                min-height: 200px;
+                padding: 15px;
+
+                border: 2px solid #440044;
+                border-radius: 15px;
+            }
+            #feedback-stuff:focus {
+                outline: none;
+                border-color: #bb00bb;
+                box-shadow: 0px 0px 10px rgba(187, 0, 187, 0.4)
+            }
+            #feedback-button {
+                background-color: #333333;
+                color: #8800ff;
+                font-family: inherit;
+
+                width: 200px;
+                height: 50px;
+                border: 2px solid rgb(126, 0, 126);
+                border-radius: 10px;
+
+                transition: transform 0.2s, box-shadow 0.2s;
+            }
+            #feedback-button:hover {
+                transform: translateY(-10px);
+                box-shadow: 0px 0px 7px 5px rgba(126, 0, 126, 0.6)
+            }
+
+            .footer {
+                background: linear-gradient(#000000, #110022);
+                border-top: 2px solid #880088;
+                color: #bb00bb;
+                text-align: center;
+
+                width: 100%;
+                padding: 30px 0;
+                margin-top: 60px;
+                gap: 10px;
+
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+            }
+            .footer p {
+                font-size: 18px;
+                margin: 0px;
             }
         </style>
     </head>
@@ -71,17 +237,52 @@
             <h1>THE BEST HALLOWEEN GAME EVER</h1>
         </div>
 
+        <div class="nav-bar">
+            <a href="#gameplay">GAMEPLAY</a>
+            <a href="#achievements">ACHEIVEMENTS</a>
+            <a href="#downloads">DOWNLOADS</a>
+            <a href="#feedback">FEEDBACK</a>
+        </div>
+
         <p style="font-size: 36px;"><b>The best Halloween game ever is a platformer adventure game where the player, BOB, navigates through an unusual world, with weird houses, killer miners and a totally friendly talking jack-o'lantern being just some of the things you will encounter.</b></p>
 
-        <div class="info-box">
+        <div class="info-box" id="gameplay">
             <h2>GAMEPLAY AND ART</h2>
-            <img src="TBHGE-showcase-1.png" alt="Gameplay" style="float: left;">
+            <a href="TBHGE-showcase-1.png" target="_blank">
+                <img src="TBHGE-showcase-1.png" alt="Gameplay" style="float: left;">
+            </a>
             <p class="info">In this game, don't be suprised if your precision isn't the only thing tested! To be able to beat this game, you'll also need intellectual skills, master reflex skills and sheer stubbornness. These skills need to be put to good use, evading dangerous enemies, escaping difficult situations and surviving employment (you have to play Chapter 2 to understand). The game contains 3 Chapters, where each Chapter increases the difficulty and aesthetics of the game. I can't tell you what's in each Chapter and how difficult it starts off at, but if you're really curious, you could go check for yourself :D.<br>Seriously though, the playtesters all agreed that the gameplay was really fun. They also agreed that the aesthetics for the gameplay was incredible, which is a compliment to me since I made almost all of the art (only 2 artworks were not made by me). A lot of the artwork (and gameplay actually) is based off Geometry Dash levels, so credit to RobTop where it's due for making an inspiring game. Alongside GD, the pixel art style was a huge influence on my game, as all of the art I drew is pixel art, drawn in a software called Pixilart. It gives the game a retro feel while still being a modern game.</p>
         </div>
-        <div class="info-box">
+        <div class="info-box" id="achievements">
             <h2>ACHIEVEMENTS AND OTHER MESSAGES</h2>
-            <img src="TBHGE-showcase-2.png" alt="Achievements" style="float: right;">
+            <a href="TBHGE-showcase-2.png" target="_blank">
+                <img src="TBHGE-showcase-2.png" alt="Achievements" style="float: right;">
+            </a>
             <p class="info">This game contains 9 achievements, 3 of which are attainable just by beating the levels. The remaining 6 are for people who want to go the extra mile. These achievements are generally more explorative rather than skill based, but there are a couple that are skill-based. These achievements often reference things outside of the game (e.g. Gotta Go Fast!, if you don't know where that comes from, I feel sorry for you), so it can be funny to see names of achievements being something random. Another scenario where this happens is in the splash text for the game. The font is kind of small, but generally readable, which is good since it's a good idea to listen to the text. If it tells you to buy lottery tickets, you probably should, because that was a 1 in a billion chance. Literally. Some of its other messages are useful, but in other ways. You might realise when you come to it.</p>
         </div>
+
+        <div class="downloads" id="downloads">
+            <h2>DOWNLOADS</h2>
+            <p style="font-size: 20px">Download the game for Windows (Mac and Linux builds have not yet been produced, but stick around, they should come soon!)</p>
+            <a href="The best Halloween game ever.zip" download="The best Halloween game ever.zip" class="download-button">Download for Windows</a>
+            <a id="mac-download" class="download-button" style="filter: grayscale(100%); pointer-events: none">Download for Mac</a>
+            <a id="linux-download" class="download-button" style="filter: grayscale(100%); pointer-events: none">Download for Linux</a>
+        </div>
+
+        <div class="feedback" id="feedback">
+            <h2>SUBMIT FEEDBACK</h2>
+            <p>I need feedback to know what's good with the game and what needs improving on, as well as what should come out in future updates.</p>
+            <form class="feedback-form">
+                <label for="feedback" id="feedback-label">Fill out this field</label>
+                <textarea id="feedback-stuff" name="feedback" placeholder="Type something useful here..." required></textarea>
+                <button type="submit" id="feedback-button">Submit useful feedback</button>
+            </form>
+        </div>
+
+        <footer class="footer">
+            <h2 style="margin: 0px">4C</h2>
+            <p>The best Halloween game ever</p>
+            <p>© 2026 4C. All rights reserved.</p>
+        </footer>
     </body>
 </html>
