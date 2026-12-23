@@ -6,7 +6,8 @@ from jev import classify_feedback
 from database import initialise_database, save_feedback
 
 app = Flask(__name__)
-CORS(app, origins=["https://gentle-forest-786c.ethanscaria.workers.dev/"])
+CORS(app, origins=["https://gentle-forest-786c.ethanscaria.workers.dev"])
+
 limiter = Limiter(get_remote_address, app=app, default_limits=[])
 
 @app.route("/")
