@@ -13,7 +13,7 @@ def initialise_database():
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS feedback (
                     id BIGSERIAL PRIMARY KEY,
-                    game TEXT NOT NULL
+                    game TEXT NOT NULL,
                     message TEXT NOT NULL,
                     classification TEXT NOT NULL
                     reviewed BOOLEAN NOT NULL DEFAULT FALSE
