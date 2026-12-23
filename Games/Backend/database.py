@@ -7,7 +7,7 @@ def get_connection():
         raise RuntimeError("DATABASE_URL is not present.")
     return psycopg.connect(database_url)
 
-def initalise_database():
+def initialise_database():
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute("""
