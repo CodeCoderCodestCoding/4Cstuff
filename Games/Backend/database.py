@@ -27,3 +27,27 @@ def save_feedback(game, message, classification):
                 INSERT INTO feedback (game, message, classification)
                 VALUES (%s, %s, %s)
             """, (game, message, classification))
+
+def record_download(game, visitor_id):
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO downloads (game, visitor_id)
+                VALUES (%s, %s)
+                ON CONFLICT (game, visitor_id) DO NOTHING
+            """, (game, visitor_id))
+
+def get_download_count(game):
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT COUNT(*)
+                FROM downloads
+                WHERE game = %s
+            """, (game,))
+
+            result = cursor.fetchone()
+
+            if result is None:
+                return 0
+            return result[0]
