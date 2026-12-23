@@ -26,4 +26,4 @@ def save_feedback(game, message, classification):
             cursor.execute("""
                 INSERT INTO feedback (game, message, classification)
                 VALUES (%s, %s, %s)
-            """)
+            """, (game, message, classification))
