@@ -1,4 +1,5 @@
 .env
+clear-database.py
 *.db
 __pycache__/
 *.pyc
