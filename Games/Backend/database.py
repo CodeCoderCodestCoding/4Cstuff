@@ -1,38 +1,29 @@
-import sqlite3
-from pathlib import Path
+import os
+import psycopg
 
-DATABASE = Path(__file__).resolve().parent / "feedback.db"
+def get_connection():
+    database_url = os.getenv("DATABASE_URL")
+    if not database_url:
+        raise RuntimeError("DATABASE_URL is not present.")
+    return psycopg.connect(database_url)
 
-def initialise_database():
-    connection = sqlite3.connect(DATABASE)
-    cursor = connection.cursor()
-
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS feedback (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            game TEXT NOT NULL,
-            message TEXT NOT NULL,
-            classification TEXT NOT NULL,
-            reviewed BOOLEAN NOT NULL DEFAULT 0
-        )
-    """)
-
-    connection.commit()
-    connection.close()
+def initalise_database():
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS feedback (
+                    id BIGSERIAL PRIMARY KEY,
+                    game TEXT NOT NULL
+                    message TEXT NOT NULL,
+                    classification TEXT NOT NULL
+                    reviewed BOOLEAN NOT NULL DEFAULT FALSE
+                )
+            """)
 
 def save_feedback(game, message, classification):
-    connection = sqlite3.connect(DATABASE)
-    cursor = connection.cursor()
-
-    cursor.execute("""
-        INSERT INTO feedback(game, message, classification)
-        VALUES (?, ?, ?)
-    """,
-    (game, message, classification)
-    )
-
-    connection.commit()
-    connection.close()
-
-if __name__ == "__main__":
-    initialise_database()
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO feedback (game, message, classification)
+                VALUES (%s, %s, %s)
+            """)
