@@ -7,6 +7,7 @@ cursor = connection.cursor()
 
 cursor.execute("""
     DELETE FROM feedback;
+    DELETE FROM sqlite_sequence WHERE name = "feedback";
 """)
 
 connection.commit()

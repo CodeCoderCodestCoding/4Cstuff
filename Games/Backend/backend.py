@@ -1,19 +1,23 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from jev import classify_feedback
 from database import initialise_database, save_feedback
 
 app = Flask(__name__)
 CORS(app)
+limiter = Limiter(get_remote_address, app=app, default_limits=[])
 
 @app.route("/")
 def home():
     return "ONLINE"
 
 @app.route("/feedback", methods=["POST"])
+@limiter.limit("5 per minute; 20 per hour")
 def feedback():
     data = request.get_json(silent=True)
-    if not data or not isinstance(data.get("feedback"), str):
+    if not data or not isinstance(data, dict) or not isinstance(data.get("feedback"), str):
         return jsonify({
             "error": "Invalid feedback submission."
         }), 400
