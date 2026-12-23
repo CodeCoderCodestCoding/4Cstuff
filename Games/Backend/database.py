@@ -15,7 +15,7 @@ def initialise_database():
                     id BIGSERIAL PRIMARY KEY,
                     game TEXT NOT NULL,
                     message TEXT NOT NULL,
-                    classification TEXT NOT NULL
+                    classification TEXT NOT NULL,
                     reviewed BOOLEAN NOT NULL DEFAULT FALSE
                 )
             """)
