@@ -230,15 +230,6 @@
                 margin: 0px;
             }
         </style>
-        <script>
-            let downloads = 0;
-
-            document.querySelectorAll(".download-button").forEach(button => {
-                button.addEventListener("click", () => {
-                    downloads++;
-                });
-            });
-        </script>
         <script> <!-- Feedback Submission -->
             document.addEventListener("DOMContentLoaded", () => {
                 const feedbackForm = document.getElementById("feedback-form");
@@ -348,9 +339,7 @@
 
                         } finally {
                             allowingDownload = true;
-                            downloadLink.forEach(link => {
-                                link.click();
-                            });
+                            link.click();
                         }
                     });
                 });
@@ -390,7 +379,7 @@
         <div class="downloads" id="downloads">
             <h2>DOWNLOADS</h2>
             <p style="font-size: 20px">Download the game for Windows (Mac and Linux builds have not yet been produced, but stick around, they should come soon!)</p>
-            <a href="https://github.com/CodeCoderCodestCoding/releases/latest/download/The-best-Halloween-game-ever.zip" download="The best Halloween game ever.zip" class="download-button">Download for Windows</a>
+            <a href="https://github.com/CodeCoderCodestCoding/4Cstuff/releases/latest/download/The-best-Halloween-game-ever.zip" download="The best Halloween game ever.zip" class="download-button">Download for Windows</a>
             <a id="mac-download" class="download-button" style="filter: grayscale(100%); ">Download for Mac</a>
             <a id="linux-download" class="download-button" style="filter: grayscale(100%); ">Download for Linux</a>
             <p>Downloads: <span id="download-count">Loading...</span></p>
