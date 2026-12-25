@@ -25,6 +25,7 @@
             h2 {
                 color: #dd00dd;
                 font-size: 40px;
+                text-align: center;
             }
             p {
                 text-align: center;
@@ -85,7 +86,7 @@
                 min-height: 400px;
                 overflow: auto;
 
-                transition: border-color 0.2s, box-shadow 0.2;
+                transition: border-color 0.2s, box-shadow 0.2, 0.2s ease;
             }
             .info-box:hover {
                 border-color: #bb00bb;
@@ -96,6 +97,7 @@
                 max-width: 550px;
                 border-radius: 15px;
                 padding: 10px;
+                margin: 10px;
                 border: 1px solid #440044
             }
             .info {
@@ -107,7 +109,7 @@
             .downloads {
                 background-color: #111111;
                 border-radius: 20px;
-                border-color: #440044;
+                border: 2px solid rgb(126, 0, 126);
 
                 display: flex;
                 flex-direction: column;
@@ -131,7 +133,6 @@
                 justify-content: center;
                 align-items: center;
 
-
                 font-size: 40px;
                 text-align: center;
                 text-decoration: none;
@@ -148,7 +149,7 @@
 
             .feedback {
                 background-color: #111111;
-                border-color: #440044;
+                border: 2px solid rgb(126, 0, 126);
 
                 margin: 50px;
                 padding: 25px;
@@ -380,8 +381,8 @@
             <h2>DOWNLOADS</h2>
             <p style="font-size: 20px">Download the game for Windows (Mac and Linux builds have not yet been produced, but stick around, they should come soon!)</p>
             <a href="https://github.com/CodeCoderCodestCoding/The-best-Halloween-game-ever/releases/latest/download/The-best-Halloween-game-ever.zip" download="The best Halloween game ever.zip" class="download-button">Download for Windows</a>
-            <a id="mac-download" class="download-button" style="filter: grayscale(100%); pointer-events: none;">Download for Mac</a>
-            <a id="linux-download" class="download-button" style="filter: grayscale(100%); pointer-events: none;">Download for Linux</a>
+            <a class="download-button" style="filter: grayscale(100%); pointer-events: none;">Download for Mac</a>
+            <a class="download-button" style="filter: grayscale(100%); pointer-events: none;">Download for Linux</a>
             <p>Downloads: <span id="download-count">Loading...</span></p>
         </div>
 

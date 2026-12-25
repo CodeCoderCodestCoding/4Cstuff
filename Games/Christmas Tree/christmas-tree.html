@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Christmas Tree</title>
+        <style>
+            @font-face {
+                font-family: "Christmas";
+                src: url("Fonts/Christmas Font/Fancy bold.otf") format("opentype");
+            }
+
+            body {
+                font-family: "Christmas", sans-serif;
+                margin: 0;
+                background-color: #00bbee;
+            }
+
+            html {
+                scroll-behavior: smooth;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            h1 {
+                font-size: 60px;
+                color: #0088ff;
+            }
+
+            h2 {
+                font-size: 40px;
+                color: #00aaff;
+                text-align: center;
+            }
+
+            p {
+                text-align: center;
+                color: #dddddd
+            }
+
+            .banner {
+                background: linear-gradient(#eeeeee, #00bbee);
+
+                width: 100%;
+                height: 200px;
+                gap: 30px;
+
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+            }
+
+            .nav-bar {
+                background: linear-gradient(to right, #00bbee, #cccccc, #00bbee);
+                font-size: 40px;
+
+                width: 100%;
+                height: 100px;
+                gap: 100px;
+
+                display: flex;
+                flex-direction: row;
+                justify-content: center;
+                align-items: center;
+            }
+            .nav-bar a {
+                color: #00dddd;
+                text-decoration: none;
+
+                transition: 0.2s ease;
+            }
+            .nav-bar a:hover {
+                color: #ffffff;
+                text-shadow: 0px 0px 12px #00ffff
+            }
+
+            .info-box {
+                background-color: #0099cc;
+                border-radius: 15px;
+
+                border: 2px solid #999999;
+                margin: 40px auto;
+                padding: 25px;
+                width: 90%;
+                max-width: 1400px;
+                min-height: 400px;
+                overflow: auto;
+
+                transition: border-color 0.2s, box-shadow 0.2s, 0.2s ease;
+            }
+            .info-box:hover {
+                border-color: #cccccc;
+                box-shadow: 0px 0px 30px 20px rgba(159, 159, 159, 0.6)
+            }
+            .info-box img {
+                width: 45%;
+                max-width: 550px;
+                border-radius: 15px;
+                padding: 10px;
+                margin: 10px;
+                border: 1px solid #aaaaaa
+            }
+            .info {
+                font-size: 24px;
+                color: #bbddff;
+                line-height: 1.6
+            }
+
+            .downloads {
+                background-color: #0099cc;
+                border-radius: 20px;
+                border: 2px solid #aaaaaa;
+
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                
+                margin: 50px;
+                gap: 25px;
+                padding: 20px;
+            }
+            .download-button {
+                background-color: #0088bb;
+                color: #11aadd;
+
+                width: 500px;
+                height: 100px;
+                border: 2px solid #aaaaaa;
+                border-radius: 20px;
+
+                display: flex;
+                justify-content: center;
+                align-items: center;
+
+                font-size: 40px;
+                text-align: center;
+                text-decoration: none;
+
+                transition: transform 0.2s, box-shadow 0.2s, 0.2s ease
+            }
+            .download-button:hover {
+                transform: translateY(-10px);
+                box-shadow: 0px 0px 15px 10px rgba(159, 159, 159, 0.6);
+                background-color: #11aadd;
+                color: #ffffff;
+                text-shadow: 0px 0px 12px #00ffff
+            }
+
+            .feedback {
+                background-color: #0099cc;
+                border: 2px solid #aaaaaa;
+
+                margin: 50px;
+                padding: 25px;
+                gap: 20px;
+                border-radius: 20px;
+
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+            }
+            .feedback-form {
+                gap: 20px;
+
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+            }
+            #feedback-label {
+                font-size: 30px;
+                font-family: inherit;
+                color: #00ddff;
+            }
+            #feedback-stuff {
+                background-color: #11aadd;
+                color: #eeeeee;
+                font-family: inherit;
+                font-size: 18px;
+                resize: vertical;
+
+                width: min(600px, 90vw);
+                min-height: 200px;
+                padding: 15px;
+
+                border: 2px solid #aaaaaa;
+                border-radius: 15px;
+            }
+            #feedback-stuff:focus {
+                outline: none;
+                border-color: #dddddd;
+                box-shadow: 0px 0px 10px rgba(204, 204, 204, 0.4)
+            }
+            #feedback-button {
+                background-color: #22bbee;
+                color: #eeeeee;
+                font-family: inherit;
+
+                width: 200px;
+                height: 50px;
+                border: 2px solid #aaaaaa;
+                border-radius: 10px;
+
+                transition: transform 0.2s, box-shadow 0.2s;
+            }
+            #feedback-button:hover {
+                transform: translateY(-10px);
+                box-shadow: 0px 0px 7px 5px rgba(159, 159, 159, 0.6)
+            }
+        </style>
+        <script>
+
+        </script>
+    </head>
+    <body>
+        <div class="banner">
+            <h1>CHRISTMAS TREE</h1>
+        </div>
+
+        <div class="nav-bar">
+            <a href="#about">ABOUT</a>
+            <a href="#downloads">DOWNLOADS</a>
+            <a href="#feedback">FEEDBACK</a>
+        </div>
+
+        <p>Christmas Tree is a fun little festive project animated in Python Turtle and voiced in Pygame, as just a nice thing to watch for the holidays.</p>
+
+        <div class="info-box" id="about">
+            <h2>ABOUT</h2>
+            <a href="Christmas-Tree-showcase.png" target="_blank">
+                <img src="Christmas-Tree-showcase.png" alt="Very cool Christmas Tree" style="float: right;">
+            </a>
+            <p class="info">A festive, animated Christmas scene built entirely using Python Turtle. Featuring an intricately drawn Christmas tree adorned with rainbow colour-changing lights, baubles all around and the shining star we all think of at Christmas, the scene brings a little Christmas magic to your screen. Watch as snowflakes fall gently across the scene, while the lights and star fill it with colour. Accompanied by festive music, it's a small project designed to capture the atmosphere of Christmas through programming, animation and a bit of creativity. Merry Christmas!</p>
+        </div>
+
+        <div class="downloads" id="downloads">
+            <h2>DOWNLOADS</h2>
+            <p style="font-size: 20px;">Download the game for Windows (Mac and Linux builds have not been produced yet, but stick around, they should come soon!)</p>
+            <a href="https://www.github.com/Alt-Account-1/Christmas-Tree/releases/latest/download/Christmas-Tree.exe" download="Christmas Tree.exe" class="download-button">Download for Windows</a>
+            <a class="download-button" style="filter: grayscale(100%); pointer-events: none;">Downlaod for Mac</a>
+            <a class="download-button" style="filter: grayscale(100%); pointer-events: none";>Download for Linux</a>
+            <p>Downloads: <span id="download-count">Loading...</span></p>
+        </div>
+
+        <div class="feedback" id="feedback">
+            <h2>SUBMIT FEEDBACK</h2>
+            <p>I need feedback to see if you like special releases like these ones, and if there should be any improvements to the tree.</p>
+            <form class="feedback-form" id="feedback-form">
+                <label for="feedback-stuff" id="feedback-label">Fill out this field</label>
+                <textarea id="feedback-stuff" name="feedback" placeholder="Type something useful here..." required></textarea>
+                <button type="submit" id="feedback-button">Submit useful feedback</button>
+                <p id="feedback-status" role="status"></p>
+            </form>
+        </div>
+    </body>
+</html>
