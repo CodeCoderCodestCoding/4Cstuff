@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Why do you search for what you should not yearn to see?</title>
+        <style>
+            @font-face {
+                font-family: "Creepy font";
+                src: url("Fonts/Creepy\ font.ttf") format("truetype");
+            }
+
+            body {
+                background-color: #000000;
+                font-family: "Creepy font", sans-serif;
+                text-align: center;
+                overflow: hidden;
+                position: relative;
+                isolation: relative;
+            }
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                pointer-events: none;
+                z-index: -1;
+                background:
+                    repeating-linear-gradient(
+                        0deg,
+                        transparent 0px,
+                        transparent 3px,
+                        rgba(187, 0, 187, 0.12) 4px,
+                        transparent 5px
+                    );
+                animation: scanlines 0.15s steps(2) infinite;
+            }
+            body::after {
+                content: "";
+                position: fixed;
+                inset: -50%;
+                pointer-events: none;
+                z-index: -1;
+                background: 
+                    linear-gradient(
+                        90deg,
+                        transparent 45%,
+                        rgba(187, 0, 187, 0.12) 50%,
+                        transparent 55%
+                    );
+                animation: interference 4s linear infinite;
+            }
+            @keyframes scanlines {
+                0% {transform: translateY(0px);}
+                100% {transform: translateY(4px);}
+            }
+            @keyframes interference {
+                0% {transform: translate(-10%, -10%);}
+                50% {transform: translate(10%, 5%);}
+                100% {transform: translate(-10%, -10%);}
+            }
+
+            .glitch-flash {
+                position: fixed;
+                left: 0;
+                width: 100%;
+                height: 3px;
+                background: #dd00dd;
+                opacity: 0;
+                pointer-events: none;
+                z-index: 10;
+            }
+            
+
+            h1 {
+                font-size: 100px;
+            }
+            h2 {
+                font-size: 80px
+            }
+            p {
+                font-size: 25px;
+            }
+            .text {
+                color: #f4f4f4
+            }
+        </style>
+        <script> <!--Glitches-->
+            document.addEventListener("DOMContentLoaded", () => {
+                function glitch() {
+                    const flash = document.querySelector(".glitch-flash");
+                    flash.style.top = Math.random() * 100 + "vh";
+                    flash.style.opacity = 1;
+                    setTimeout(() => {
+                        flash.style.opacity = 0;
+                    }, 50 + Math.random() * 150);
+                    setTimeout(glitch, 500 + Math.random() * 4000)
+                }
+                glitch();
+
+                function textFlash() {
+                    const text = document.querySelectorAll(".text")
+                    text.forEach(line => {
+                        line.style.color = "#f4f4f4"
+                        setTimeout(() => {
+                            line.style.color = `rgb(${Math.floor(Math.random()*256)}, ${Math.floor(Math.random()*256)}, ${Math.floor(Math.random()*256)})`
+                        }, 75 + Math.random() * 100);
+                    })
+                    setTimeout(textFlash, 400 + Math.random() * 3600)
+                }
+                textFlash();
+            });
+        </script>
+    </head>
+
+    <body>
+        <div class="glitch-flash"></div>
+        <h1 class="text">ERROR 404</h1>
+        <p class="text">This information is restricted by the Elder Druid. Should you somehow manage to bypass the protection of his knowledge, do not be surprised if you are driven to insanity by it's ethereal implications. If you are driven to insanity, the Elder Druid takes no legal responsibility over this.</p>
+        <h2 class="text">YOU HAVE BEEN WARNED</h2>
+    </body>
+</html>
