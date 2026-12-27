@@ -86,10 +86,24 @@
         transform: translateY(-10px);
         box-shadow: 0px 0px 7px 5px rgba(126, 0, 126, 0.6)
       }
+
+      #christmasTree {
+        display: none;
+      }
     </style>
-    <script src="device-check.js" defer></script>
+    <script src="device-check.js" defer></script> <!--Checking if device is allowed-->
+    <script> <!--Seasonal Content-->
+      document.addEventListener("DOMContentLoaded", () => {
+        christmasContent = document.getElementById("christmasTree");
+        if (new Date().getMonth() === 11) {
+          christmasContent.style.display = "block";
+        } else {
+          christmasContent.style.display = "none";
+        }
+      })
+    </script>
   </head>
-  <body id="body">
+  <body>
 
     <div class="banner">
       <img src="4C.png" alt="4C">

@@ -74,6 +74,38 @@
                 text-shadow: 0px 0px 12px #bb00bb;
             }
 
+            .intro {
+                background-color: #111111;
+                border: 2px solid rgb(126, 0, 126);
+                padding: 40px;
+                margin: 50px;
+                border-radius: 25px;
+
+                display: flex;
+                flex-direction: row;
+                justify-content: center;
+                align-items: center;
+            }
+            .intro:hover {
+                border: 2px solid #bb00bb;
+                box-shadow: 0px 0px 40px 30px rgba(126, 0, 126, 0.6)
+            }
+            #very-cool-figure {
+                text-align: center;
+                margin: 30px auto;
+                width: fit-content;
+            }
+            #very-cool-img {
+                width: 600px !important;
+                display: block;
+            }
+            #very-cool-figure figcaption {
+                color: #aaaaaa;
+                font-size: 18px;
+                font-style: italic;
+                margin-top: 10px;
+            }
+
             .info-box {
                 background-color: #111111;
                 border-radius: 15px;
@@ -354,7 +386,13 @@
             <a href="#feedback">FEEDBACK</a>
         </div>
 
-        <p style="font-size: 36px;"><b>The best Halloween game ever is a platformer adventure game where the player, BOB, navigates through an unusual world, with weird houses, killer miners and a totally friendly talking jack-o'lantern being just some of the things you will encounter.</b></p>
+        <div class="intro">
+            <figure id="very-cool-figure">
+                <img src="INSANE ART.png" alt="Oh...it failed...check again later, you have to see this." id="very-cool-img">
+                <figcaption>This is not actual gameplay. Just some doodling of mine...</figcaption>
+            </figure>
+            <p style="font-size: 36px;"><b>The best Halloween game ever is a platformer adventure game where the player, BOB, navigates through an unusual world, with weird houses, killer miners and a totally friendly talking jack-o'lantern being just some of the things you will encounter.</b></p>
+        </div>
 
         <div class="info-box" id="gameplay">
             <h2>GAMEPLAY AND ART</h2>

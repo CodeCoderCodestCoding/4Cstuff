@@ -4,9 +4,21 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from jev import classify_feedback
 from database import initialise_database, save_feedback, record_download, get_download_count
+import os
+import hmac
+from datetime import timedelta
+from flask import session, render_template, abort, redirect, url_for
+from dotenv import load_dotenv
+
+load_dotenv()
 
 app = Flask(__name__)
 CORS(app, origins=["https://gentle-forest-786c.ethanscaria.workers.dev"])
+app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SECURE"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(minutes=30)
 
 limiter = Limiter(get_remote_address, app=app, default_limits=[])
 
@@ -55,6 +67,23 @@ def download(game):
 @app.route("/downloads/<game>", methods=["GET"])
 def downloads(game):
     return jsonify({"downloads": get_download_count(game)})
+
+@app.route("/easter-egg/unlock")
+@limiter.limit("5 per minute")
+def unlock_easter_egg():
+    ticket = request.args.get("ticket", "")
+    secret_ticket = os.environ["EASTER_EGG_TOKEN"]
+    if not hmac.compare_digest(ticket, secret_ticket):
+        abort(404)
+    session["easter_egg_access"] = True
+    session.permanent = True
+    return redirect(url_for("easter_egg"))
+
+@app.route("/easter-egg")
+def easter_egg():
+    if not session.get("easter_egg_access"):
+        abort(404)
+    return render_template("All Hallow's Language/hallowed.html")
 
 initialise_database()
 if __name__ == "__main__":
