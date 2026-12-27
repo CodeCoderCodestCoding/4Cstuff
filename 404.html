@@ -14,7 +14,7 @@
                 text-align: center;
                 overflow: hidden;
                 position: relative;
-                isolation: relative;
+                isolation: isolate;
             }
             body::before {
                 content: "";
@@ -62,7 +62,7 @@
                 left: 0;
                 width: 100%;
                 height: 3px;
-                background: #dd00dd;
+                background: #220022;
                 opacity: 0;
                 pointer-events: none;
                 z-index: 10;
@@ -79,7 +79,47 @@
                 font-size: 25px;
             }
             .text {
-                color: #f4f4f4
+                --glitch-color: #f4f4f4;
+                position: relative;
+            }
+
+            .text::before, .text::after {
+                content: attr(data-text);
+                color: var(--glitch-color);
+                position: absolute;
+                top: 0px;
+                left: 0px;
+                width: 100%;
+                opacity: 0;
+                pointer-events: none;
+            }
+            .text::before {
+                color: inherit;
+                filter: hue-rotate(90deg);
+            }
+            .text::after {
+                color: inherit;
+                filter: hue-rotate(-90deg);
+            }
+            .text-glitching {
+                color: transparent !important;
+                -webkit-text-fill-color: transparent
+            }
+            .text.glitching::before {
+                opacity: 1;
+                transform: translateX(-5px);
+            }
+            .text.glitching::after {
+                opacity: 1;
+                transform: translateX(5px);
+            }
+
+            #message {
+                position: absolute !important;
+                text-align: center;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 90%
             }
         </style>
         <script> <!--Glitches-->
@@ -96,24 +136,64 @@
                 glitch();
 
                 function textFlash() {
-                    const text = document.querySelectorAll(".text")
+                    const text = document.querySelectorAll(".text");
                     text.forEach(line => {
-                        line.style.color = "#f4f4f4"
+                        line.style.color = "#f4f4f4";
                         setTimeout(() => {
-                            line.style.color = `rgb(${Math.floor(Math.random()*256)}, ${Math.floor(Math.random()*256)}, ${Math.floor(Math.random()*256)})`
+                            const colour = `rgb(${Math.floor(Math.random()*256)}, ${Math.floor(Math.random()*256)}, ${Math.floor(Math.random()*256)})`;
+                            line.style.color = colour;
+                            line.style.setProperty("--glitch-color", colour)
                         }, 75 + Math.random() * 100);
-                    })
-                    setTimeout(textFlash, 400 + Math.random() * 3600)
+                    });
+                    setTimeout(textFlash, 400 + Math.random() * 3600);
                 }
                 textFlash();
+
+                function randomTextGlitching() {
+                    const text = document.querySelectorAll(".text");
+                    text.forEach(line => {
+                        if (Math.random() < 0.5) {
+                            line.classList.add("glitching");
+                            setTimeout(() => {
+                                line.classList.remove("glitching");
+                            }, 500 + Math.random() * 2000);
+                        }
+                    });
+                    setTimeout(randomTextGlitching, 1500 + Math.random() * 2500);
+                }
+                randomTextGlitching();
+
+                const message = document.getElementById("message");
+                const messages = [
+                    "It's watching you...",
+                    "Too monstrous to be called human anymore",
+                    "It was deluded by its own mind and became convinced of its own purpose.",
+                    "It believes its only reason for existence is to purge all life, so it can be rebuilt from the ground up.",
+                    "Calling it fanatical wouldn't begin to describe its pure insanity",
+                    "It has accumulated followers...those followers don't know what fate has in store for them...",
+                    "In the end, there is only death, and one. Death will come to steal the other of the two survivors. But which one?"
+                ]
+                function sendMessage() {
+                    message.style.display = "none";
+                    setTimeout(() => {
+                        message.style.display = "block"
+                        message.textContent = messages[Math.floor(Math.random()*messages.length)];
+                        setTimeout(() => {
+                            message.style.display = "none";
+                        }, 2000 + Math.random() * 4000);
+                    }, 200 + Math.random() * 800);
+                    setTimeout(sendMessage, 7000 + Math.random() * 5000);
+                }
+                sendMessage();
             });
         </script>
     </head>
 
     <body>
         <div class="glitch-flash"></div>
-        <h1 class="text">ERROR 404</h1>
-        <p class="text">This information is restricted by the Elder Druid. Should you somehow manage to bypass the protection of his knowledge, do not be surprised if you are driven to insanity by it's ethereal implications. If you are driven to insanity, the Elder Druid takes no legal responsibility over this.</p>
-        <h2 class="text">YOU HAVE BEEN WARNED</h2>
+        <h1 class="text" data-text="ERROR 404">ERROR 404</h1>
+        <p class="text" data-text="This information is restricted by the Elder Druid. Should you somehow manage to bypass the protection of his knowledge, do not be surprised if you are driven to insanity by it's ethereal implications. If you are driven to insanity, the Elder Druid takes no legal responsibility over this.">This information is restricted by the Elder Druid. Should you somehow manage to bypass the protection of his knowledge, do not be surprised if you are driven to insanity by it's ethereal implications. If you are driven to insanity, the Elder Druid takes no legal responsibility over this.</p>
+        <h2 class="text" data-text="YOU HAVE BEEN WARNED">YOU HAVE BEEN WARNED</h2>
+        <p id="message" class="text"></p>
     </body>
 </html>
