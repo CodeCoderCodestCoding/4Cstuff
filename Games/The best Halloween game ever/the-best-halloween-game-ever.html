@@ -240,6 +240,18 @@
                 color: #ffffff;
                 text-shadow: 0px 0px 12px #bb00bb
             }
+            .image-preview {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                margin-top: 10px;
+            }
+            .image-preview img {
+                width: 120px;
+                height: 120px;
+                object-fit: cover;
+                border-radius: 8px;
+            }
             #feedback-button {
                 background-color: #333333;
                 color: #8800ff;
@@ -283,8 +295,20 @@
                 const feedbackForm = document.getElementById("feedback-form");
                 const feedbackInput = document.getElementById("feedback-stuff");
                 const feedbackImages = document.getElementById("feedback-images");
+                const imagePreview = document.getElementById("image-preview");
                 const feedbackStatus = document.getElementById("feedback-status");
                 const feedbackButton = document.getElementById("feedback-button");
+
+                feedbackImages.addEventListener("change", () => {
+                    imagePreview.innerHTML = "";
+                    for (const file of feedbackImages.files) {
+                        if (!file.type.startsWith("image/")) continue;
+                        const img = document.createElement("img");
+                        img.src = URL.createObjectURL(file);
+                        img.alt = file.name;
+                        imagePreview.appendChild(img);
+                    }
+                });
 
                 feedbackForm.addEventListener("submit", async (event) => {
                     event.preventDefault();
@@ -327,6 +351,8 @@
                         }
                         feedbackStatus.textContent = "Thank you! Your feedback has been submitted.";
                         feedbackInput.value = "";
+                        feedbackImages.value = "";
+                        imagePreview.innerHTML = "";
                     } catch (error) {
                         console.error("Feedback submission failed:", error);
                         feedbackStatus.textContent = "Couldn't submit feedback, Please try again.";
@@ -455,8 +481,9 @@
             <form class="feedback-form" id="feedback-form">
                 <label for="feedback-stuff" id="feedback-label">Fill out this field</label>
                 <textarea id="feedback-stuff" name="feedback" placeholder="Type something useful here..." required></textarea>
-                <label for="feedback-images">Attach images (optional). Must not be more than 5MB</label>
+                <label for="feedback-images">Attach images (optional). <br> Must not be more than 5MB. <br> Maximum of 20MB total.</label>
                 <input type="file" id="feedback-images" name="images" accept="image/jpeg, image/jpg, image/png, image/webp" multiple>
+                <div class="image-preview"></div>
                 <button type="submit" id="feedback-button">Submit useful feedback</button>
                 <p id="feedback-status" role="status"></p>
             </form>
