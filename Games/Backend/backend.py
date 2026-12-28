@@ -9,11 +9,40 @@ import hmac
 from datetime import timedelta
 from flask import session, render_template, abort, redirect, url_for
 from dotenv import load_dotenv
+from PIL import Image
+from io import BytesIO
 
 load_dotenv()
 
+def validate_image(file):
+    try:
+        image = Image.open(BytesIO(file.read()))
+        image.verify()
+        file.seek(0)
+        image = Image.open(BytesIO(file.read()))
+        if image.format not in ["JPEG", "PNG", "WEBP"]:
+            return False
+        file.seek(0)
+        return True
+    except Exception:
+        file.seek(0)
+        return False
+def sanitise_image(file):
+    try:
+        image = Image.open(file)
+        image.load()
+        if image.format not in ["JPEG", "PNG", "WEBP"]:
+            return None
+        output = BytesIO()
+        image.save(output, format=image.format)
+        output.seek(0)
+        return output
+    except Exception:
+        return None
+
 app = Flask(__name__)
 CORS(app, origins=["https://gentle-forest-786c.ethanscaria.workers.dev"])
+app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
 app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SECURE"] = True
@@ -29,19 +58,30 @@ def home():
 @app.route("/feedback", methods=["POST"])
 @limiter.limit("5 per minute; 20 per hour")
 def feedback():
-    data = request.get_json(silent=True)
-
-    if not data or not isinstance(data, dict) or not isinstance(data.get("feedback"), str):
+    feedback = request.form.get("feedback")
+    if not isinstance(feedback, str):
         return jsonify({"error": "Invalid feedback submission."}), 400
-
-    feedback_text = data["feedback"].strip()
-
-    if not feedback_text or len(feedback_text) > 2000:
+    if not feedback or len(feedback) > 2000:
         return jsonify({"error": "Feedback must be between 1 and 2000 characters."}), 400
 
+    MAX_FILE_SIZE = 5 * 1024 * 1024
+    images = request.files.getlist("images")
+    for image in images:
+        image.seek(0, 2)
+        file_size = image.tell()
+        image.seek(0)
+        if file_size > MAX_FILE_SIZE:
+            return jsonify({"error": f"{image.filename} exceeds the 5MB limit."})
+        valid_image = validate_image(image)
+        if not valid_image:
+            return jsonify({"error": f"{image.filename} could not be validated."})
+        clean_image = sanitise_image(valid_image)
+        if not clean_image:
+            return jsonify({"error": f"{image.filename} contained unusual data and could not be processed."})
+
     try: 
-        classification = classify_feedback(feedback_text)
-        save_feedback("TBHGE", feedback_text, classification)
+        classification = classify_feedback(feedback)
+        save_feedback("TBHGE", feedback, classification)
         return jsonify({"classification": classification})
     
     except Exception:
@@ -88,4 +128,3 @@ def easter_egg():
 initialise_database()
 if __name__ == "__main__":
     app.run(debug=True)
-        

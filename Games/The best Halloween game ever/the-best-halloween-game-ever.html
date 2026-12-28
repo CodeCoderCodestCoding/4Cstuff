@@ -201,12 +201,12 @@
                 justify-content: center;
                 align-items: center;
             }
-            #feedback-label {
+            .feedback-form label {
                 font-size: 30px;
                 font-family: inherit;
                 color: #8800ff;
             }
-            #feedback-stuff {
+            #feedback-stuff, #feedback-images {
                 background-color: #222222;
                 color: #f4f4f4;
                 font-family: inherit;
@@ -220,10 +220,25 @@
                 border: 2px solid #440044;
                 border-radius: 15px;
             }
-            #feedback-stuff:focus {
+            #feedback-stuff:focus, #feedback-images:focus {
                 outline: none;
                 border-color: #bb00bb;
                 box-shadow: 0px 0px 10px rgba(187, 0, 187, 0.4)
+            }
+            #feedback-images::file-selector-button {
+                background-color: #222222;
+                color: #8800bb;
+                border: 2px inset rgb(126, 0, 126);
+
+                width: 150px;
+                height: 50px;
+
+                transition: 0.2s ease;
+            }
+            #feedback-images::file-selector-button:hover {
+                border: 2px outset rgb(187, 0, 187);
+                color: #ffffff;
+                text-shadow: 0px 0px 12px #bb00bb
             }
             #feedback-button {
                 background-color: #333333;
@@ -267,6 +282,7 @@
             document.addEventListener("DOMContentLoaded", () => {
                 const feedbackForm = document.getElementById("feedback-form");
                 const feedbackInput = document.getElementById("feedback-stuff");
+                const feedbackImages = document.getElementById("feedback-images");
                 const feedbackStatus = document.getElementById("feedback-status");
                 const feedbackButton = document.getElementById("feedback-button");
 
@@ -274,22 +290,35 @@
                     event.preventDefault();
 
                     const feedback = feedbackInput.value.trim();
+                    const images = feedbackImages.files;
                     if (!feedback) {
                         feedbackStatus.textContent = "Please enter some feedback.";
                         return
+                    }
+                    MAX_FILE_SIZE = 5 * 1024 * 1024
+                    for (const image in images) {
+                        if (image.size > MAX_FILE_SIZE) {
+                            alert(`${image.name} exceeds the 5MB per file limit`)
+                        }
                     }
                     
                     feedbackButton.disabled = true;
                     feedbackStatus.textContent = "Submitting feedback...";
 
                     try {
+                        const formData = new FormData();
+                        formData.append("text", feedback)
+                        for (const image in images) {
+                            formData.append("image", image)
+                        }
+
                         const response = await fetch(
                             "https://fourc-stuff-backend.onrender.com/feedback", {
                                 method: "POST",
-                                headers: {"Content-Type": "application/json"},
-                                body: JSON.stringify({feedback: feedback})
+                                body: formData
                             }
                         );
+                        
                         const result = await response.json();
                         if (!response.ok) {
                             throw new Error(result.error || "Something went wrong.");
@@ -424,6 +453,8 @@
             <form class="feedback-form" id="feedback-form">
                 <label for="feedback-stuff" id="feedback-label">Fill out this field</label>
                 <textarea id="feedback-stuff" name="feedback" placeholder="Type something useful here..." required></textarea>
+                <label for="feedback-images">Attach images (optional). Must not be more than 5MB</label>
+                <input type="file" id="feedback-images" name="images" accept="image/jpeg, image/jpg, image/png, image/webp" multiple>
                 <button type="submit" id="feedback-button">Submit useful feedback</button>
                 <p id="feedback-status" role="status"></p>
             </form>
