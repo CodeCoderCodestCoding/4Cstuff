@@ -296,7 +296,7 @@
                         return
                     }
                     MAX_FILE_SIZE = 5 * 1024 * 1024
-                    for (const image in images) {
+                    for (const image of images) {
                         if (image.size > MAX_FILE_SIZE) {
                             alert(`${image.name} exceeds the 5MB per file limit`)
                         }
@@ -307,9 +307,9 @@
 
                     try {
                         const formData = new FormData();
-                        formData.append("text", feedback)
-                        for (const image in images) {
-                            formData.append("image", image)
+                        formData.append("feedback", feedback)
+                        for (const image of images) {
+                            formData.append("images", image)
                         }
 
                         const response = await fetch(

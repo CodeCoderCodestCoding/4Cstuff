@@ -71,13 +71,13 @@ def feedback():
         file_size = image.tell()
         image.seek(0)
         if file_size > MAX_FILE_SIZE:
-            return jsonify({"error": f"{image.filename} exceeds the 5MB limit."})
+            return jsonify({"error": f"{image.filename} exceeds the 5MB limit."}), 400
         valid_image = validate_image(image)
         if not valid_image:
-            return jsonify({"error": f"{image.filename} could not be validated."})
-        clean_image = sanitise_image(valid_image)
+            return jsonify({"error": f"{image.filename} could not be validated."}), 400
+        clean_image = sanitise_image(image)
         if not clean_image:
-            return jsonify({"error": f"{image.filename} contained unusual data and could not be processed."})
+            return jsonify({"error": f"{image.filename} contained unusual data and could not be processed."}), 400
 
     try: 
         classification = classify_feedback(feedback)
