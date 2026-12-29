@@ -140,7 +140,7 @@
                 line-height: 1.6;
             }
 
-            #hallowed-link {
+            #hallowed-link, #version-history-link, #game-demo-link {
                 text-decoration: none;
                 color: inherit;
             }
@@ -184,6 +184,9 @@
                 background-color: #333333;
                 color: #ffffff;
                 text-shadow: 0px 0px 12px #bb00bb
+            }
+            #game-demo {
+                font-size: 20px;
             }
 
             .feedback {
@@ -475,12 +478,13 @@
         </div>
 
         <div class="downloads" id="downloads">
-            <h2>DOWNLOADS</h2>
+            <h2><a href="tbhge-version-history.html" id="version-history-link">DOWNLOADS</a></h2>
             <p style="font-size: 20px">Download the game for Windows (Mac and Linux builds have not yet been produced, but stick around, they should come soon!)</p>
             <a href="https://github.com/CodeCoderCodestCoding/The-best-Halloween-game-ever/releases/latest/download/The-best-Halloween-game-ever.zip" download="The best Halloween game ever.zip" class="download-button">Download for Windows</a>
             <a class="download-button" style="filter: grayscale(100%); pointer-events: none;">Download for Mac</a>
             <a class="download-button" style="filter: grayscale(100%); pointer-events: none;">Download for Linux</a>
             <p>Downloads: <span id="download-count">Loading...</span></p>
+            <p id="game-demo"><a href="Game Demo/tbhge-game-demo.html" id="game-demo-link">Alternatively, play a demo of the game here!</a></p>
         </div>
 
         <div class="feedback" id="feedback">

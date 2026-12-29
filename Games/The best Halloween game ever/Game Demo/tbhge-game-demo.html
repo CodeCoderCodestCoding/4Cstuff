@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>The Best Halloween Game Ever</title>
+        <style>
+            body {
+                background-color: #000000;
+            }
+            h1 {
+                bottom: 50px;
+            }
+
+            #darkness {
+                position: fixed;
+                top: 0px;
+                left: 0px;
+
+                width: 100%;
+                height: 100%;
+
+                background-color: rgba(0, 0, 0, 0.2);
+                z-index: 9999;
+                pointer-events: none;
+            }
+
+            #window {
+                background-image: url("Assets/Outside.png");
+                margin: auto;
+                width: 800px;
+                height: 600px;
+
+                position: relative;
+            }
+
+            #bob {
+                background-image: url("Assets/BOB.png");
+
+                position: absolute;
+                bottom: 100px;
+                left: 300px;
+
+                width: 100px;
+                height: 100px;
+
+            }
+
+            .block {
+                background-image: url(Assets/Crate.png);
+                position: absolute;
+                width: 100px;
+                height: 100px;
+            }
+
+            #b0 {
+                bottom: 100px;
+                left: 600px;
+            }
+            #b1 {
+                bottom: 100px;
+                left: 700px;
+            }
+        </style>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                const bob = document.getElementById("bob");
+                const objects = document.querySelectorAll(".object")
+                const crates = document.querySelectorAll(".block")
+
+                let y = 100;
+                let velocityY = 0;
+                let previousY = y;
+                const gravity = 0.6;
+                const jumpStrength = 12;
+                const groundY = 100;
+                let isJumping = false;
+
+                const keys = {
+                    "w": false,
+                    "a": false,
+                    "d": false
+                }
+
+                function jump() {
+                    if (!isJumping) {
+                        velocityY = jumpStrength;
+                        isJumping = true;
+                    }
+                }
+
+                function move(direction) {
+                    objects.forEach(object => {
+                        let left = parseFloat(getComputedStyle(object).left)
+                        left += direction*7;
+                        object.style.left = `${left}px`
+                    })
+                }
+
+                function windowBottomToBobBottom(objectRect) {
+                    const windowRect = document.getElementById("window").getBoundingClientRect();
+                    return windowRect.bottom - objectRect.bottom;
+                }
+                function checkPlatformCollisions() {
+                    crates.forEach(crate => {
+                        const bobRect = bob.getBoundingClientRect();
+                        const crateRect = crate.getBoundingClientRect();
+                        const wasAbove = previousY >= windowBottomToBobBottom(crateRect);
+                        const isBelow = y <= windowBottomToBobBottom(crateRect);
+                        const horizontallyOverlapping = (
+                            bobRect.left < crateRect.right &&
+                            bobRect.right > crateRect.left
+                        );
+                        if (wasAbove && isBelow && horizontallyOverlapping && velocityY < 0) {
+                            y = windowBottomToBobBottom(crateRect);
+                            velocityY = 0;
+                            isJumping = false;
+                        }
+                    })
+                }
+
+                function gameLoop() {
+                    if (isJumping) {
+                        velocityY -= gravity;
+                        y += velocityY;
+                        if (y <= groundY) {
+                            y = groundY;
+                            isJumping = false;
+                        }
+                    }
+                    if (keys.a) move(-1)
+                    if (keys.d) move(1)
+                    checkPlatformCollisions()
+
+                    bob.style.bottom = `${y}px`
+                    requestAnimationFrame(gameLoop);
+                }
+
+
+                document.addEventListener("keydown", (event) => {
+                    if (event.code === "KeyW" && !keys.w) jump();
+                    if (event.code === "KeyW") keys.w = true;
+                    if (event.code === "KeyA") keys.a = true;
+                    if (event.code === "KeyD") keys.d = true;
+                });
+                document.addEventListener("keyup", (event) => {
+                    if (event.code === "KeyW") keys.w = false;
+                    if (event.code === "KeyA") keys.a = false;
+                    if (event.code === "KeyD") keys.d = false;
+                });
+
+                gameLoop();
+            });
+        </script>
+    </head>
+    <body>
+        <div id="window">   
+            <div id="bob"></div>
+            <div id="gameplay">
+                <div id="blocks">
+                    <div class="block object" id="b0"></div>
+                    <div class="block object" id="b1"></div>
+                </div>
+                <div id="passable blocks">
+
+                </div>
+                <div id="buttons"></div>
+            </div>
+        </div>
+        <h1>This is the demo version and is obviously much worse than the actual game.</h1>
+        <div id="darkness"></div>
+    </body>
+</html>
