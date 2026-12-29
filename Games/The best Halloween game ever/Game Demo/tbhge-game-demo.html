@@ -5,12 +5,15 @@
         <style>
             body {
                 background-color: #000000;
-                color: #f4f4f4
+                color: #bb00bb
             }
-            h1 {
-                bottom: 50px;
+            h1, h6 {
+                text-align: center;
             }
-
+            h6 {
+                color: #222222 !important;
+            }
+        
             #darkness {
                 position: fixed;
                 top: 0px;
@@ -36,6 +39,7 @@
 
             #bob {
                 background-image: url("Assets/BOB.png");
+                background-size: 100% 100%;
 
                 position: absolute;
                 bottom: 100px;
@@ -53,49 +57,21 @@
                 height: 100px;
             }
 
-            #b0 {
-                top: 400px;
-                left: 600px;
+            .button {
+                position: absolute;
+                width: 74px;
+                height: 40px;
             }
-            #b1 {
-                top: 400px;
-                left: 700px;
-            }
-            #b2 {
-                top: 400px;
-                left: 800px;
-            }
-            #b3 {
-                top: 400px;
-                left: 900px;
-            }
-            #b4 {
-                top: 300px;
-                left: 700px;
-            }
-            #b5 {
-                top: 300px;
-                left: 800px;
-            }
-            #b6 {
-                top: 300px;
-                left: 900px;
-            }
-            #b7 {
-                top: 200px;
-                left: 800px;
-            }
-            #b8 {
-                top: 200px;
-                left: 900px;
-            }
-            #b9 {
-                top: 300px;
-                left: 1200px;
-            }
-            #b10 {
-                top: 400px;
-                left: 1200px;
+            .button::before {
+                content: "";
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                background-image: url("Assets/Button (not pressed).png");
+                background-size: 100% 100%;
+                background-repeat: no-repeat;
+                transform: rotate(-90deg);
+                transform-origin: top left;
             }
         </style>
 
@@ -124,11 +100,12 @@
                 const keys = {
                     "w": false,
                     "a": false,
-                    "d": false
+                    "d": false,
+                    "s": false
                 }
 
                 function jump() {
-                    if (!isJumping) {
+                    if (!isJumping && bob.style.height === "100px") {
                         velocityY = jumpStrength;
                         isJumping = true;
                     }
@@ -139,14 +116,14 @@
                     const bobRect = bob.getBoundingClientRect();
                     let collision = false;
 
-                    objects.forEach(object => {
-                        const left = parseFloat(getComputedStyle(object).left)
+                    crates.forEach(crate => {
+                        const left = parseFloat(getComputedStyle(crate).left)
                         const nextLeft = left + direction * 7;
-                        const objectRect = object.getBoundingClientRect();
+                        const crateRect = crate.getBoundingClientRect();
                         const bobLeft = bobRect.left - windowLeft;
                         const bobRight = bobRect.right - windowLeft;
-                        const verticallyOverlapping = bobRect.top < objectRect.bottom && bobRect.bottom > objectRect.top + 2 && !(Math.abs(bobRect.bottom - objectRect.top) < 2);
-                        const horizontallyOverlapping = nextLeft < bobRight && nextLeft + object.offsetWidth > bobLeft;
+                        const verticallyOverlapping = bobRect.top < crateRect.bottom && bobRect.bottom > crateRect.top + 2 && !(Math.abs(bobRect.bottom - crateRect.top) < 2);
+                        const horizontallyOverlapping = nextLeft < bobRight && nextLeft + crate.offsetWidth > bobLeft;
                         if (verticallyOverlapping && horizontallyOverlapping) {
                             collision = true;
                         }
@@ -206,15 +183,29 @@
                             y = groundY;
                             isJumping = false;
                             velocityY = 0;
-                            onGround = true
+                            onGround = true;
                         }
                     }
 
-                    bob.style.bottom = `${y}px`
+                    bob.style.bottom = `${y}px`;
                     checkPlatformCollisions();
 
-                    if (keys.a) move(1)
-                    if (keys.d) move(-1)
+                    if (keys.a) move(1);
+                    if (keys.d) move(-1);
+                    if (keys.s) {
+                        bob.style.height = "50px";
+                    } else {
+                        const bobRect = bob.getBoundingClientRect();
+                        const canStand = Array.from(crates).every(crate => {
+                            const crateRect = crate.getBoundingClientRect();
+                            const horizontallyOverlapping = bobRect.left < crateRect.right && bobRect.right > crateRect.left;
+                            const verticallyBlocking = bobRect.top - 50 < crateRect.bottom && bobRect.top > crateRect.top;
+                            return !horizontallyOverlapping || !verticallyBlocking
+                        });
+                        if (canStand) {
+                            bob.style.height = "100px";
+                        }
+                    }
 
                     requestAnimationFrame(gameLoop);
                 }
@@ -225,11 +216,13 @@
                     if (event.code === "KeyW") keys.w = true;
                     if (event.code === "KeyA") keys.a = true;
                     if (event.code === "KeyD") keys.d = true;
+                    if (event.code === "KeyS") keys.s = true;
                 });
                 document.addEventListener("keyup", (event) => {
                     if (event.code === "KeyW") keys.w = false;
                     if (event.code === "KeyA") keys.a = false;
                     if (event.code === "KeyD") keys.d = false;
+                    if (event.code === "KeyS") keys.s = false;
                 });
 
                 gameLoop();
@@ -241,25 +234,38 @@
             <div id="bob"></div>
             <div id="gameplay">
                 <div id="blocks">
-                    <div class="block object" id="b0"></div>
-                    <div class="block object" id="b1"></div>
-                    <div class="block object" id="b2"></div>
-                    <div class="block object" id="b3"></div>
-                    <div class="block object" id="b4"></div>
-                    <div class="block object" id="b5"></div>
-                    <div class="block object" id="b6"></div>
-                    <div class="block object" id="b7"></div>
-                    <div class="block object" id="b8"></div>
-                    <div class="block object" id="b9"></div>
-                    <div class="block object" id="b10"></div>
+                    <div class="block object" style="top: 400px; left: 600px;"></div>
+                    <div class="block object" style="top: 400px; left: 700px;"></div>
+                    <div class="block object" style="top: 400px; left: 800px;"></div>
+                    <div class="block object" style="top: 400px; left: 900px;"></div>
+                    <div class="block object" style="top: 300px; left: 700px;"></div>
+                    <div class="block object" style="top: 300px; left: 800px;"></div>
+                    <div class="block object" style="top: 300px; left: 900px;"></div>
+                    <div class="block object" style="top: 200px; left: 800px;"></div>
+                    <div class="block object" style="top: 200px; left: 900px;"></div>
+                    <div class="block object" style="top: 400px; left: 1200px;"></div>
+                    <div class="block object" style="top: 300px; left: 1200px;"></div>
+                    <div class="block object" style="top: 300px; left: 1300px;"></div>
+                    <div class="block object" style="top: 300px; left: 1400px;"></div>
+                    <div class="block object" style="top: 300px; left: 1500px;"></div>
+                    <div class="block object" style="top: 300px; left: 1600px;"></div>
+                    <div class="block object" style="top: 300px; left: 1700px;"></div>
+                    <div class="block object" style="top: 150px; left: 1500px;"></div>
+                    <div class="block object" style="top: 150px; left: 1600px;"></div>
+                    <div class="block object" style="top: 150px; left: 1700px;"></div>
+                    <div class="block object" style="top: 50px; left: 1700px;"></div>
+                    <div class="block object" style="top: -50px; left: 1700px"></div>
                 </div>
                 <div id="passable blocks">
 
                 </div>
-                <div id="buttons"></div>
+                <div id="buttons">
+                    <div class="button object" style="top: 486px; left:1300px;"></div>
+                </div>
             </div>
         </div>
         <h1>This is the demo version and is obviously much worse than the actual game.</h1>
+        <h6>W: Jump, A/D: Left/Right, S: Crouch, F: Interact</h6>
         <div id="darkness"></div>
     </body>
 </html>
