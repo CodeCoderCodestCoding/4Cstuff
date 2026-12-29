@@ -5,6 +5,7 @@
         <style>
             body {
                 background-color: #000000;
+                color: #f4f4f4
             }
             h1 {
                 bottom: 50px;
@@ -30,6 +31,7 @@
                 height: 600px;
 
                 position: relative;
+                overflow: hidden;
             }
 
             #bob {
@@ -52,12 +54,48 @@
             }
 
             #b0 {
-                bottom: 100px;
+                top: 400px;
                 left: 600px;
             }
             #b1 {
-                bottom: 100px;
+                top: 400px;
                 left: 700px;
+            }
+            #b2 {
+                top: 400px;
+                left: 800px;
+            }
+            #b3 {
+                top: 400px;
+                left: 900px;
+            }
+            #b4 {
+                top: 300px;
+                left: 700px;
+            }
+            #b5 {
+                top: 300px;
+                left: 800px;
+            }
+            #b6 {
+                top: 300px;
+                left: 900px;
+            }
+            #b7 {
+                top: 200px;
+                left: 800px;
+            }
+            #b8 {
+                top: 200px;
+                left: 900px;
+            }
+            #b9 {
+                top: 300px;
+                left: 1200px;
+            }
+            #b10 {
+                top: 400px;
+                left: 1200px;
             }
         </style>
 
@@ -66,6 +104,13 @@
                 const bob = document.getElementById("bob");
                 const objects = document.querySelectorAll(".object")
                 const crates = document.querySelectorAll(".block")
+                const previousCratePositions = new Map();
+                crates.forEach(crate => {
+                    previousCratePositions.set(
+                        crate,
+                        parseFloat(getComputedStyle(crate).left)
+                    )
+                })
 
                 let y = 100;
                 let velocityY = 0;
@@ -74,6 +119,7 @@
                 const jumpStrength = 12;
                 const groundY = 100;
                 let isJumping = false;
+                let onGround = true;
 
                 const keys = {
                     "w": false,
@@ -89,14 +135,36 @@
                 }
 
                 function move(direction) {
+                    const windowLeft = document.getElementById("window").getBoundingClientRect().left;
+                    const bobRect = bob.getBoundingClientRect();
+                    let collision = false;
+
                     objects.forEach(object => {
-                        let left = parseFloat(getComputedStyle(object).left)
-                        left += direction*7;
-                        object.style.left = `${left}px`
+                        const left = parseFloat(getComputedStyle(object).left)
+                        const nextLeft = left + direction * 7;
+                        const objectRect = object.getBoundingClientRect();
+                        const bobLeft = bobRect.left - windowLeft;
+                        const bobRight = bobRect.right - windowLeft;
+                        const verticallyOverlapping = bobRect.top < objectRect.bottom && bobRect.bottom > objectRect.top + 2 && !(Math.abs(bobRect.bottom - objectRect.top) < 2);
+                        const horizontallyOverlapping = nextLeft < bobRight && nextLeft + object.offsetWidth > bobLeft;
+                        if (verticallyOverlapping && horizontallyOverlapping) {
+                            collision = true;
+                        }
+                    });
+                    if (collision) return;
+                    
+                    objects.forEach(object => {
+                        let left = parseFloat(getComputedStyle(object).left);
+                        left += direction * 7;
+                        object.style.left = `${left}px`;
                     })
                 }
 
                 function windowBottomToBobBottom(objectRect) {
+                    const windowRect = document.getElementById("window").getBoundingClientRect();
+                    return windowRect.bottom - objectRect.top;
+                }
+                function windowBottomToBobTop(objectRect) {
                     const windowRect = document.getElementById("window").getBoundingClientRect();
                     return windowRect.bottom - objectRect.bottom;
                 }
@@ -114,24 +182,40 @@
                             y = windowBottomToBobBottom(crateRect);
                             velocityY = 0;
                             isJumping = false;
+                            onGround = true;
+                        }
+
+                        const crateBottom = windowBottomToBobTop(crateRect);
+                        const wasBelow = previousY + bob.offsetHeight <=crateBottom;
+                        const isAbove = y + bob.offsetHeight >= crateBottom;
+                        if (horizontallyOverlapping && wasBelow && isAbove && velocityY > 0) {
+                            y = crateBottom - bob.offsetHeight;
+                            velocityY = 0;
+                            isJumping = false;
                         }
                     })
                 }
 
                 function gameLoop() {
-                    if (isJumping) {
+                    previousY = y;
+                    onGround = false;
+                    if (isJumping || !onGround) {
                         velocityY -= gravity;
                         y += velocityY;
                         if (y <= groundY) {
                             y = groundY;
                             isJumping = false;
+                            velocityY = 0;
+                            onGround = true
                         }
                     }
-                    if (keys.a) move(-1)
-                    if (keys.d) move(1)
-                    checkPlatformCollisions()
 
                     bob.style.bottom = `${y}px`
+                    checkPlatformCollisions();
+
+                    if (keys.a) move(1)
+                    if (keys.d) move(-1)
+
                     requestAnimationFrame(gameLoop);
                 }
 
@@ -159,6 +243,15 @@
                 <div id="blocks">
                     <div class="block object" id="b0"></div>
                     <div class="block object" id="b1"></div>
+                    <div class="block object" id="b2"></div>
+                    <div class="block object" id="b3"></div>
+                    <div class="block object" id="b4"></div>
+                    <div class="block object" id="b5"></div>
+                    <div class="block object" id="b6"></div>
+                    <div class="block object" id="b7"></div>
+                    <div class="block object" id="b8"></div>
+                    <div class="block object" id="b9"></div>
+                    <div class="block object" id="b10"></div>
                 </div>
                 <div id="passable blocks">
 
