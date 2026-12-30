@@ -5,7 +5,8 @@
         <style>
             body {
                 background-color: #000000;
-                color: #bb00bb
+                color: #bb00bb;
+                overflow: hidden;
             }
             h1, h6 {
                 text-align: center;
@@ -22,13 +23,13 @@
                 width: 100%;
                 height: 100%;
 
-                background-color: rgba(0, 0, 0, 0.2);
+                background-color: rgba(96, 96, 0, 0.2);
                 z-index: 9999;
                 pointer-events: none;
             }
 
             #window {
-                background-image: url("Assets/Outside.png");
+                background-image: url(Assets/Outside.png);
                 margin: auto;
                 width: 800px;
                 height: 600px;
@@ -38,7 +39,7 @@
             }
 
             #bob {
-                background-image: url("Assets/BOB.png");
+                background-image: url(Assets/BOB.png);
                 background-size: 100% 100%;
 
                 position: absolute;
@@ -47,7 +48,6 @@
 
                 width: 100px;
                 height: 100px;
-
             }
 
             .block {
@@ -57,29 +57,100 @@
                 height: 100px;
             }
 
-            .button {
+            #button {
                 position: absolute;
                 width: 74px;
                 height: 40px;
             }
-            .button::before {
+            #button::before {
                 content: "";
                 position: absolute;
                 width: 100%;
                 height: 100%;
-                background-image: url("Assets/Button (not pressed).png");
+                background-image: url(Assets/Button\ \(not\ pressed\).png);
                 background-size: 100% 100%;
                 background-repeat: no-repeat;
                 transform: rotate(-90deg);
                 transform-origin: top left;
             }
-        </style>
+            #button.pressed::before {
+                background-image: url(Assets/Button\ \(pressed\).png) !important;
+                background-repeat: no-repeat;
+                transform: rotate(-90deg);
+                transform-origin: top left;
+            }
 
+            .passable-crate {
+                position: absolute;
+                width: 100px;
+                height: 20px;
+                background-image: url(Assets/Passable\ crate.png)
+            }
+
+            #border {
+                position: absolute;
+                width: 10px;
+                height: 600px;
+                background-color: #ff0000
+            }
+
+            @keyframes flicker {
+                0% {background-color: rgba(255, 0, 255, 0.08);}
+                50% {background-color: rgba(0, 255, 255, 0.12);}
+                100% {background-color: transparent;}
+            }
+            @keyframes crash-jitter {
+                0% {transform: translate(0px, 0px);}
+                20% {transform: translate(-8px, 3px);}
+                40% {transform: translate(6px, -5px);}
+                60% {transform: translate(-8px, 7px);}
+                80% {transform: translate(9px, 4px);}
+                100% {transform: translate(-3px, 6px);}
+            }
+            #glitch-overlay {
+                position: absolute;
+                inset: 0;
+                z-index: 9998;
+                pointer-events: none;
+                display: none;
+            }
+            #glitch-overlay.active {
+                display: block;
+                animation: flicker 0.12s steps(2, end) infinite;
+            }
+            #window.crashing {
+                animation: crash-jitter 0.08s steps(2, end) infinite;
+            }
+            .glitch-artifact {
+                position: absolute;
+                pointer-events: none;
+                z-index: 9998;
+                background-color: magenta;
+                opacity: 0.8;
+            }
+            #error-screen {
+                position: absolute;
+                top: 0px;
+                left: 0px;
+                width: 800px;
+                height: 600px;
+                background-image: url(Assets/Error\ screen.png);
+                background-size: 100% 100%;
+                background-repeat: no-repeat;
+                z-index: 10000;
+                display: none;
+            }
+        </style>
         <script>
             document.addEventListener("DOMContentLoaded", () => {
                 const bob = document.getElementById("bob");
-                const objects = document.querySelectorAll(".object")
-                const crates = document.querySelectorAll(".block")
+                const objects = document.querySelectorAll(".object");
+                const crates = document.querySelectorAll(".block");
+                const passableCrates = document.querySelectorAll(".passable-crate")
+                const wall = document.querySelectorAll(".wall");
+                const button = document.getElementById("button");
+                const border = document.getElementById("border")
+                const collisions = [...crates, ...passableCrates];
                 const previousCratePositions = new Map();
                 crates.forEach(crate => {
                     previousCratePositions.set(
@@ -96,15 +167,19 @@
                 const groundY = 100;
                 let isJumping = false;
                 let onGround = true;
+                let crashing = false;
+                let crashed = false;
 
                 const keys = {
                     "w": false,
                     "a": false,
                     "d": false,
-                    "s": false
-                }
+                    "s": false,
+                    "f": false
+                };
 
                 function jump() {
+                    if (crashing) return;
                     if (!isJumping && bob.style.height === "100px") {
                         velocityY = jumpStrength;
                         isJumping = true;
@@ -112,6 +187,7 @@
                 }
 
                 function move(direction) {
+                    if (crashing) return;
                     const windowLeft = document.getElementById("window").getBoundingClientRect().left;
                     const bobRect = bob.getBoundingClientRect();
                     let collision = false;
@@ -146,34 +222,87 @@
                     return windowRect.bottom - objectRect.bottom;
                 }
                 function checkPlatformCollisions() {
-                    crates.forEach(crate => {
+                    collisions.forEach(collision => {
                         const bobRect = bob.getBoundingClientRect();
-                        const crateRect = crate.getBoundingClientRect();
-                        const wasAbove = previousY >= windowBottomToBobBottom(crateRect);
-                        const isBelow = y <= windowBottomToBobBottom(crateRect);
-                        const horizontallyOverlapping = (
-                            bobRect.left < crateRect.right &&
-                            bobRect.right > crateRect.left
-                        );
+                        const collisionRect = collision.getBoundingClientRect();
+                        const wasAbove = previousY >= windowBottomToBobBottom(collisionRect);
+                        const isBelow = y <= windowBottomToBobBottom(collisionRect);
+                        const horizontallyOverlapping = bobRect.left < collisionRect.right && bobRect.right > collisionRect.left;
                         if (wasAbove && isBelow && horizontallyOverlapping && velocityY < 0) {
-                            y = windowBottomToBobBottom(crateRect);
+                            y = windowBottomToBobBottom(collisionRect);
                             velocityY = 0;
                             isJumping = false;
                             onGround = true;
                         }
+                    });
 
+                    crates.forEach(crate => {
+                        const bobRect = bob.getBoundingClientRect();
+                        const crateRect = crate.getBoundingClientRect();
                         const crateBottom = windowBottomToBobTop(crateRect);
-                        const wasBelow = previousY + bob.offsetHeight <=crateBottom;
+                        const wasBelow = previousY + bob.offsetHeight <= crateBottom;
                         const isAbove = y + bob.offsetHeight >= crateBottom;
+                        const horizontallyOverlapping = bobRect.left < crateRect.right && bobRect.right > crateRect.left;
                         if (horizontallyOverlapping && wasBelow && isAbove && velocityY > 0) {
                             y = crateBottom - bob.offsetHeight;
                             velocityY = 0;
                             isJumping = false;
                         }
-                    })
+                    });
+                }
+
+                function pressButton() {
+                    const bobRect = bob.getBoundingClientRect();
+                    const buttonRect = button.getBoundingClientRect();
+                    const horizontallyOverlapping = bobRect.left < buttonRect.right && bobRect.right > buttonRect.left;
+                    if (horizontallyOverlapping && !button.classList.contains("pressed")) {
+                        wall.forEach(crate => {
+                            crate.style.display = "none";
+                        })
+                        button.classList.add("pressed");
+                    }
+                }
+
+                function isCrashing() {
+                    const bobRect = bob.getBoundingClientRect();
+                    const borderRect = border.getBoundingClientRect();
+                    return bobRect.right > borderRect.left && bobRect.left < borderRect.right;
+                }
+
+                function crash() {
+                    const window = document.getElementById("window");
+                    const glitchOverlay = document.getElementById("glitch-overlay");
+                    if (crashed) return;
+                    window.style.filter = "brightness(2)";
+                    setTimeout(() => {
+                        crashed = true;
+                        window.style.filter = "";
+                        window.classList.add("crashing");
+                        glitchOverlay.classList.add("active");
+                        const glitchInterval = setInterval(() => {
+                            const artifact = document.createElement("div");
+                            artifact.classList.add("glitch-artifact");
+                            artifact.style.left = `${Math.random() * 800}px`
+                            artifact.style.top = `${Math.random() * 600}px`
+                            artifact.style.width = `${Math.random() * 300}px`
+                            artifact.style.height = `${Math.random() * 20}px`
+                            const colours = ["magenta", "cyan", "white", "red"]
+                            artifact.style.backgroundColor = colours[Math.floor(Math.random() * colours.length)];
+                            glitchOverlay.append(artifact);
+                            setTimeout(() => artifact.remove(), 200 + Math.random()*500);
+                        }, 100);
+                        setTimeout(() => {
+                            clearInterval(glitchInterval);
+                            window.classList.remove("crashing");
+                            glitchOverlay.classList.remove("active");
+                            const errorScreen = document.getElementById("error-screen");
+                            errorScreen.style.display = "block";
+                        }, 8000)
+                    }, 150)
                 }
 
                 function gameLoop() {
+                    if (crashed) return;
                     previousY = y;
                     onGround = false;
                     if (isJumping || !onGround) {
@@ -186,6 +315,9 @@
                             onGround = true;
                         }
                     }
+
+                    crashing = isCrashing();
+                    if (crashing) crash();
 
                     bob.style.bottom = `${y}px`;
                     checkPlatformCollisions();
@@ -206,10 +338,10 @@
                             bob.style.height = "100px";
                         }
                     }
+                    if (keys.f) pressButton();
 
                     requestAnimationFrame(gameLoop);
                 }
-
 
                 document.addEventListener("keydown", (event) => {
                     if (event.code === "KeyW" && !keys.w) jump();
@@ -217,12 +349,14 @@
                     if (event.code === "KeyA") keys.a = true;
                     if (event.code === "KeyD") keys.d = true;
                     if (event.code === "KeyS") keys.s = true;
+                    if (event.code === "KeyF") keys.f = true;
                 });
                 document.addEventListener("keyup", (event) => {
                     if (event.code === "KeyW") keys.w = false;
                     if (event.code === "KeyA") keys.a = false;
                     if (event.code === "KeyD") keys.d = false;
                     if (event.code === "KeyS") keys.s = false;
+                    if (event.code === "KeyF") keys.f = false;
                 });
 
                 gameLoop();
@@ -254,15 +388,36 @@
                     <div class="block object" style="top: 150px; left: 1600px;"></div>
                     <div class="block object" style="top: 150px; left: 1700px;"></div>
                     <div class="block object" style="top: 50px; left: 1700px;"></div>
-                    <div class="block object" style="top: -50px; left: 1700px"></div>
+                    <div class="block object" style="top: -50px; left: 1700px;"></div>
+                    <div class="wall block object" style="top: 400px; left: 2000px;"></div>
+                    <div class="wall block object" style="top: 300px; left: 2000px;"></div>
+                    <div class="wall block object" style="top: 200px; left: 2000px;"></div>
+                    <div class="wall block object" style="top: 100px; left: 2000px;"></div>
+                    <div class="wall block object" style="top: 0px; left: 2000px;"></div>
+                    <div class="block object" style="top: 400px; left: 2300px;"></div>
+                    <div class="block object" style="top: 400px; left: 2400px;"></div>
+                    <div class="block object" style="top: 400px; left: 2500px;"></div>
+                    <div class="block object" style="top: 400px; left: 2600px;"></div>
+                    <div class="block object" style="top: 300px; left: 2300px;"></div>
+                    <div class="block object" style="top: 300px; left: 2400px;"></div>
+                    <div class="block object" style="top: 300px; left: 2500px;"></div>
+                    <div class="block object" style="top: 300px; left: 2600px;"></div>
+                    <div class="block object" style="top: 200px; left: 2300px;"></div>
+                    <div class="block object" style="top: 200px; left: 2400px;"></div>
+                    <div class="block object" style="top: 200px; left: 2500px;"></div>
+                    <div class="block object" style="top: 200px; left: 2600px;"></div>
                 </div>
                 <div id="passable blocks">
-
+                    <div class="passable-crate object" style="top: 400px; left: 2200px;"></div>
+                    <div class="passable-crate object" style="top: 300px; left: 2200px;"></div>
                 </div>
                 <div id="buttons">
-                    <div class="button object" style="top: 486px; left:1300px;"></div>
+                    <div id="button" class="object" style="top: 486px; left:1300px;"></div>
                 </div>
+                <div id="border" class="object" style="top: 0px; left: 2900px;"></div>
             </div>
+            <div id="glitch-overlay"></div>
+            <div id="error-screen"></div>
         </div>
         <h1>This is the demo version and is obviously much worse than the actual game.</h1>
         <h6>W: Jump, A/D: Left/Right, S: Crouch, F: Interact</h6>
