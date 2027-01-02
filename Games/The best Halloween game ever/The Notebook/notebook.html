@@ -2,12 +2,113 @@
 <html>
     <head>
         <title>The Notebook</title>
+        <style>
+            @font-face {
+                font-family: "Scruffy";
+                src: url(../../../Fonts/Writing\ Font.ttf) format("truetype")
+            }
+            body {
+                margin: 0px;
+                font-family: "Scruffy", sans-serif;
+                font-size: 50px;
+                background-color: #e8dfc8;
+                background-image: url(Paper.jpg);
+                background-repeat: repeat;
+                background-size: 500px;
+                color: #bbbbbb;
+            }
+            img, p {
+                position: absolute;
+                mix-blend-mode: multiply;
+                opacity: 0.7;
+                filter: contrast(1.4) blur(0.15);
+            }
+        </style>
+        <script>
+            document.addEventListener("DOMContentLoaded", async () => {
+                await Promise.all(
+                    [...document.images].map(image => {
+                        if (image.complete) return Promise.resolve();
+                        return new Promise(resolve => {
+                            image.addEventListener("load", resolve, {once: true});
+                            image.addEventListener("error", resolve, {once: true});
+                        });
+                    })
+                );
+                await document.fonts.ready
+
+                function overlapping(element1, element2) {
+                    const element1Rect = element1.getBoundingClientRect();
+                    const element2Rect = element2.getBoundingClientRect();
+                    return (
+                        element1Rect.left < element2Rect.right &&
+                        element1Rect.right > element2Rect.left &&
+                        element1Rect.top < element2Rect.bottom &&
+                        element1Rect.bottom > element2Rect.top
+                    );
+                }
+                function findPositionNotOverlapping(currentElement, previousElements) {
+                    let overlappingElements = true;
+                    while (overlappingElements) {
+                        const top = Math.floor(Math.random() * (window.innerHeight - currentElement.offsetHeight));
+                        const left = Math.floor(Math.random() * (window.innerWidth - currentElement.offsetWidth));
+                        const rotate = Math.random() * 5 * (Math.random() < 0.5 ? -1: 1);
+                        currentElement.style.top = `${top}px`;
+                        currentElement.style.left = `${left}px`;
+                        currentElement.style.transform = `rotate(${rotate}deg)`
+                        overlappingElements = previousElements.some(element => overlapping(currentElement, element))
+                    }
+                }
+
+                const images = document.querySelectorAll(".img");
+                const text = document.querySelectorAll(".scribbled-text");
+                const elements = [...images, ...text];
+
+                const positions = JSON.parse(localStorage.getItem("positions"));
+                if (positions && positions.length === elements.length) {
+                    elements.forEach((element, index) => {
+                        element.style.top = positions[index].top;
+                        element.style.left = positions[index].left;
+                        element.style.transform = `rotate(${positions[index].rotate}deg)`
+                    })
+                } else {
+                    let positioned = [];
+                    elements.forEach(element => {
+                        if (positioned.length === 0) {
+                            const top = Math.floor(Math.random() * (window.innerHeight - element.offsetHeight));
+                            const left = Math.floor(Math.random() * (window.innerWidth - element.offsetWidth));
+                            const rotate = Math.random() * 5 * (Math.random() < 0.5 ? -1: 1);
+                            element.style.top = `${top}px`;
+                            element.style.left = `${left}px`;
+                            element.style.transform = `rotate(${rotate}deg)`
+                            positioned.push(element)
+                        } else {
+                            findPositionNotOverlapping(element, positioned)
+                            positioned.push(element)
+                        }
+                    });
+                    const elementPositions = [];
+                    elements.forEach(element => {
+                        const matrix = new DOMMatrix(getComputedStyle(element).transform);
+                        elementPositions.push({
+                            top: element.style.top,
+                            left: element.style.left,
+                            rotate: Math.atan(matrix.b, matrix.a) * (180 / Math.PI)
+                        });
+                    });
+                    localStorage.setItem("positions", JSON.stringify(elementPositions));
+                }
+            });
+        </script>
     </head>
     <body>
-        <img src="Sketches/Sketch1.png" alt="sketch 1">
-        <img src="Sketches/Sketch2.png" alt="sketch 2">
-        <img src="Sketches/Sketch3.png" alt="sketch 3">
-        <img src="Sketches/Sketch4.png" alt="sketch 4">
-        <img src="Sketches/Sketch5.png" alt="sketch 5">
+        <img src="Sketches/Sketch1.png" alt="sketch 1" class="img" id="sketch1">
+        <img src="Sketches/Sketch2.png" alt="sketch 2" class="img" id="sketch2">
+        <img src="Sketches/Sketch3.png" alt="sketch 3" class="img" id="sketch3">
+        <img src="Sketches/Sketch4.png" alt="sketch 4" class="img" id="sketch4">
+        <img src="Sketches/Sketch5.png" alt="sketch 5" class="img" id="sketch5">
+        <p class="scribbled-text" id="text1">It wants me to escape.<br>Why</p>
+        <p class="scribbled-text" id="text2">It sees this as a game.</p>
+        <p class="scribbled-text" id="text3">It knows where I am.<br>It knows who I am.<br>It knows what I am.</p>
     </body>
 </html>
